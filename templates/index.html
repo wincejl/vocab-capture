@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vocab Capture & Review</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <div>
+          <h1>Vocab Capture & Review</h1>
+          <p class="subtle">
+            Clipboard capture runs in the background. New items default to <strong>unknown</strong>.
+          </p>
+        </div>
+        <nav class="filters">
+          <a class="{{ 'active' if not active_status else '' }}" href="/">All</a>
+          <a class="{{ 'active' if active_status == 'unknown' else '' }}" href="/?status=unknown">Unknown</a>
+          <a class="{{ 'active' if active_status == 'learning' else '' }}" href="/?status=learning">Learning</a>
+          <a class="{{ 'active' if active_status == 'mastered' else '' }}" href="/?status=mastered">Mastered</a>
+        </nav>
+      </header>
+
+      {% if error %}
+        <div class="alert">{{ error }}</div>
+      {% endif %}
+
+      <section class="table">
+        <div class="row head">
+          <div class="cell w-text">Text</div>
+          <div class="cell w-translation">Translation</div>
+          <div class="cell w-sentence">Original sentence</div>
+          <div class="cell w-created">Created</div>
+          <div class="cell w-status">Status</div>
+        </div>
+
+        {% for e in entries %}
+          <div class="row">
+            <div class="cell w-text">
+              <div class="mono">{{ e.text }}</div>
+            </div>
+            <div class="cell w-translation">
+              <div>{{ e.translation }}</div>
+            </div>
+            <div class="cell w-sentence">
+              {% if e.sentence %}
+                <div class="sentence">{{ e.sentence }}</div>
+              {% else %}
+                <div class="subtle">—</div>
+              {% endif %}
+            </div>
+            <div class="cell w-created">
+              <div class="subtle">{{ e.created_at }}</div>
+            </div>
+            <div class="cell w-status">
+              <form method="post" action="/status" class="status-form">
+                <input type="hidden" name="id" value="{{ e.id }}" />
+                <input type="hidden" name="return_status" value="{{ active_status or '' }}" />
+                <select name="status">
+                  <option value="unknown" {{ 'selected' if e.status == 'unknown' else '' }}>unknown</option>
+                  <option value="learning" {{ 'selected' if e.status == 'learning' else '' }}>learning</option>
+                  <option value="mastered" {{ 'selected' if e.status == 'mastered' else '' }}>mastered</option>
+                </select>
+                <button type="submit">Save</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+
+        {% if not entries %}
+          <div class="empty">
+            <p>No entries yet.</p>
+            <p class="subtle">
+              Copy an English word or sentence, then refresh this page after a second.
+            </p>
+          </div>
+        {% endif %}
+      </section>
+
+      <footer class="footer">
+        <div class="subtle">
+          Tip: set env vars <span class="mono">OPENAI_API_KEY</span>, optional
+          <span class="mono">OPENAI_BASE_URL</span>, <span class="mono">OPENAI_MODEL</span>.
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>
